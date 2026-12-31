@@ -25,6 +25,61 @@ raise alerts. Everything under `src/lib/` is generic and reads that pack.
   used only after a person confirms them.
 - **Traces every LLM call** to Langfuse with model, cost, and a decision trace.
 
+## Sample use cases
+
+Each of these is a domain pack plus a few markdown pages. None needs changes
+to the harness.
+
+- **Ask the database in plain language.** "How many orders failed yesterday,
+  by reason?" Point a SQL source at a read-only replica, describe what the
+  tables mean, and the team gets answers without writing SQL or waiting for
+  an analyst.
+- **Alerts that only speak when something is wrong.** Stuck orders, a queue
+  that stopped draining, a sign-up rate that fell off: write the check as one
+  query and a threshold, give it a cron, and it notifies your channel of
+  choice with a cooldown.
+- **A runbook assistant.** Put procedures and policies in `knowledge/` and
+  step-by-step workflows in `skills/`. On-call staff ask "what do I do when
+  the payout job fails?" and get the documented answer.
+- **A data tool for your own agents.** Other agents and IDE assistants call
+  the MCP endpoint (`ask`, `list_sources`) and get guarded, read-only access
+  to your data without holding database credentials.
+- **Incident memory.** Link the conversations and fix attempts for one
+  affected record, then save how it was resolved as a case note. A person
+  confirms the note before it is ever reused.
+- **Reproduce and propose a fix.** With the sandbox on, the assistant
+  reproduces a bug in a throwaway VM, patches it, runs the tests and opens a
+  draft pull request on a repo you allowlisted. It never merges.
+- **One assistant over several systems.** Declare a database and a few
+  internal APIs as sources; each question is routed to the one that can
+  answer it.
+
+## Where it fits
+
+Moon suits teams that run a service with a database behind it and field a
+steady stream of "what happened to X?" questions.
+
+| Industry                   | Typical application                                                   |
+| -------------------------- | --------------------------------------------------------------------- |
+| Finance and fintech        | Transaction lookups, settlement and failure-rate alerts, ops Q&A      |
+| Healthcare                 | Scheduling and capacity questions, claim status, queue alerts         |
+| E-commerce and retail      | Order and fulfilment status, stock checks, refund investigations      |
+| Logistics and delivery     | Shipment tracing, late-delivery alerts, carrier performance           |
+| SaaS and developer tools   | Account and usage lookups for support, on-call runbooks, bug fixes    |
+| Marketplaces               | Seller and listing questions, dispute history, payout monitoring      |
+| Telecom and utilities      | Outage and ticket lookups, provisioning status, usage anomalies       |
+| Insurance                  | Policy and claim lookups, backlog alerts                              |
+| Education                  | Enrolment and records questions, admin runbooks                       |
+| Travel and hospitality     | Booking lookups, cancellation and overbooking alerts                  |
+| Government and non-profits | Case status questions, service backlog monitoring                     |
+| Internal platform teams    | A shared data and runbook assistant, exposed to other agents over MCP |
+
+It reads data and reports; it does not write to your systems. The SQL guard,
+table and column policy, and fail-closed auth reduce what the model can
+reach, but they are not a compliance certification. In regulated settings
+(payments, health, personal data), point sources at a read-only role, deny
+sensitive columns in the pack, and review what your model provider receives.
+
 ## Quick start
 
 Requires Node 22+, pnpm and Redis.
