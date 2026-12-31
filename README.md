@@ -95,7 +95,9 @@ pnpm dev                      # http://localhost:3000
 
 ## Point it at your domain
 
-Edit `src/domain/`. A SQL source looks like this:
+Working from a clone, edit `src/domain/`. Installed from npm, build the same
+object in your own code and pass it to `configureDomainPack()`. A SQL source
+looks like this:
 
 ```ts
 export const primaryDatabase: SqlSourceDefinition = {
@@ -142,7 +144,19 @@ Add standing knowledge as markdown in `knowledge/` (see
 ## Use it as a library
 
 ```ts
-import { bootstrap, createApp, handleMoonQuery } from "moon-harness";
+import {
+  bootstrap,
+  configureDomainPack,
+  createApp,
+  handleMoonQuery,
+} from "moon-harness";
+
+// Your deployment: sources, alert checks, app name. Set it before bootstrap().
+configureDomainPack({
+  app: { name: "Orbit", description: "a billing operations assistant" },
+  sources: [billingDatabase],
+  defaultSourceId: billingDatabase.id,
+});
 
 await bootstrap(); // sources, workers, schedules
 const app = createApp(); // app.fetch: Request -> Response

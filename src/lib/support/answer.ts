@@ -9,8 +9,7 @@ import { moonGenerateText } from "@/lib/ai/client";
 import { cachedSystemBlock, volatileSystemBlock } from "@/lib/ai/prompt-cache";
 import { matchSkills } from "@/lib/ai/skills";
 import {
-  WEB_SUPPORT_PERSONA_NO_TOOLS,
-  WEB_SUPPORT_PERSONA_WITH_TOOLS,
+  webSupportPersona,
   buildWebSupportVolatileContext,
 } from "@/lib/support/prompts";
 import { buildKnowledgeBlock } from "@/lib/knowledge/wiki";
@@ -142,9 +141,7 @@ export async function prepareSupportAnswer(
     .join("\n\n");
 
   const system = [
-    cachedSystemBlock(
-      hasTools ? WEB_SUPPORT_PERSONA_WITH_TOOLS : WEB_SUPPORT_PERSONA_NO_TOOLS,
-    ),
+    cachedSystemBlock(webSupportPersona(hasTools)),
     ...(volatile ? [volatileSystemBlock(volatile)] : []),
   ];
 

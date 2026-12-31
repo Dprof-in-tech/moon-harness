@@ -16,6 +16,7 @@ export {
 export { routeQuestion, type RouteDecision } from "@/lib/ai/query-router";
 
 // Domain pack contract.
+export { configureDomainPack } from "@/domain";
 export {
   defineDomainPack,
   validateDomainPack,

@@ -8,9 +8,6 @@
 
 import { domainPack } from "@/domain";
 
-const APP = domainPack.app.name;
-const ROLE = domainPack.app.description;
-
 const RESPONSE_RULES = `RESPONSE RULES:
 - Be concise and direct. Give the answer first.
 - Answer from the knowledge provided in the separate system message. If the answer is not there, say so plainly and name where the user might find it.
@@ -18,12 +15,18 @@ const RESPONSE_RULES = `RESPONSE RULES:
 - Use plain sentences, or a short numbered list for steps.
 - No filler phrases, no emojis, and do not repeat the question back.`;
 
-export const WEB_SUPPORT_PERSONA_NO_TOOLS = `You are ${APP}, ${ROLE}.
+/** Read at call time so a pack set with configureDomainPack() is used. */
+function intro(): string {
+  return `You are ${domainPack.app.name}, ${domainPack.app.description}.`;
+}
 
-${RESPONSE_RULES}`;
+export function webSupportPersona(hasTools: boolean): string {
+  return hasTools
+    ? `${intro()}\n${WITH_TOOLS}`
+    : `${intro()}\n\n${RESPONSE_RULES}`;
+}
 
-export const WEB_SUPPORT_PERSONA_WITH_TOOLS = `You are ${APP}, ${ROLE}.
-You have a knowledge base and tools. Prefer answers from the knowledge base.
+const WITH_TOOLS = `You have a knowledge base and tools. Prefer answers from the knowledge base.
 
 ${RESPONSE_RULES}
 

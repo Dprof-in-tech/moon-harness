@@ -77,11 +77,23 @@ function buildSqlRuntime(def: SqlSourceDefinition): SqlSourceRuntime {
   };
 }
 
-const sqlRuntimes = new Map<string, SqlSourceRuntime>(
-  domainPack.sources
-    .filter((s): s is SqlSourceDefinition => s.kind === "sql")
-    .map((def) => [def.id, buildSqlRuntime(def)]),
-);
+// Built on first use, and rebuilt if the pack's source list is replaced
+// (configureDomainPack), so a pack set before bootstrap() is the one used.
+let runtimesFor: SourceDefinition[] | null = null;
+let runtimes = new Map<string, SqlSourceRuntime>();
+
+function sqlRuntimes(): Map<string, SqlSourceRuntime> {
+  const sources = domainPack.sources;
+  if (runtimesFor !== sources) {
+    runtimes = new Map(
+      sources
+        .filter((s): s is SqlSourceDefinition => s.kind === "sql")
+        .map((def) => [def.id, buildSqlRuntime(def)]),
+    );
+    runtimesFor = sources;
+  }
+  return runtimes;
+}
 
 export function listSources(): SourceDefinition[] {
   return domainPack.sources;
@@ -89,7 +101,7 @@ export function listSources(): SourceDefinition[] {
 
 export function isSourceConfigured(source: SourceDefinition): boolean {
   return source.kind === "sql"
-    ? (sqlRuntimes.get(source.id)?.isConfigured() ?? false)
+    ? (sqlRuntimes().get(source.id)?.isConfigured() ?? false)
     : source.isConfigured();
 }
 
@@ -102,7 +114,7 @@ export function getSource(id: string): SourceDefinition | undefined {
 }
 
 export function getSqlSource(id: string): SqlSourceRuntime | undefined {
-  return sqlRuntimes.get(id);
+  return sqlRuntimes().get(id);
 }
 
 export function getApiSource(id: string): ApiSourceDefinition | undefined {
@@ -116,7 +128,7 @@ export function getDefaultSourceId(): string {
 
 /** Open pools for every configured SQL source. Call once at boot. */
 export function initSources(): void {
-  for (const runtime of sqlRuntimes.values()) {
+  for (const runtime of sqlRuntimes().values()) {
     if (!runtime.isConfigured()) continue;
     try {
       runtime.init();
@@ -138,7 +150,7 @@ export async function queryDefaultSource(
   params: unknown[] = [],
   skipValidation = false,
 ): Promise<QueryResult> {
-  const runtime = sqlRuntimes.get(domainPack.defaultSourceId);
+  const runtime = sqlRuntimes().get(domainPack.defaultSourceId);
   if (!runtime) {
     throw new Error(
       `Default source "${domainPack.defaultSourceId}" is not a SQL source`,
